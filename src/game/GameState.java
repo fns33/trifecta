@@ -87,6 +87,7 @@ public class GameState implements Serializable {
 
         // phase 3: implementation: Prevent captuing of King pieces
         // making victory be determined via checkmate
+        
         if (targetPiece instanceof King) {
             return false;
         }
@@ -116,19 +117,54 @@ public class GameState implements Serializable {
 
             capturedPieces.add(targetPiece);
 
+            /**
+            * Remove King-capture victory logic.
+            * 
+            * Victory is now determined through
+            * ChessRules.isCheckmate90.
+            * 
+            * Implementation by jcb315
+            */
             // Check whether a King was captured
-            if (targetPiece instanceof King) {
-                gameOver = true;
-                winner = (currentTurn == Color.WHITE)
-                    ? "White"
-                    : "Black";
-            }
+            // if (targetPiece instanceof King) {
+                // gameOver = true;
+                // winner = (currentTurn == Color.WHITE)
+                    // ? "White"
+                    // : "Black";
+            // }
+            // end of implementation by jcb315
+
         }
 
         // Update board using Board.java's parameter order:
         // setPiece(Piece piece, Position position)
         board.setPiece(movingPiece, to);
         board.setPiece(null, from);
+
+        /**
+         * Check if the opposing player
+         * has been placed in checkmate.
+         * If so, end the game and declare
+         * the current player as the winner.
+         * 
+         * Implementation by jcb315
+         */
+        Color opponentColor = 
+            (currentTurn == Color.WHITE) 
+                ? Color.BLACK 
+                : Color.WHITE;
+
+        if (ChessRules.isCheckmate(
+            board, 
+            opponentColor)) {
+
+            gameOver = true;
+
+            winner = (currentTurn == Color.WHITE)
+                ? "White"
+                : "Black";
+        }
+        // end of implementation by jcb315
 
         // Switch turns unless the game has ended
         if (!gameOver) {
