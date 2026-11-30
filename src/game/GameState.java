@@ -121,7 +121,7 @@ public class GameState implements Serializable {
             * Remove King-capture victory logic.
             * 
             * Victory is now determined through
-            * ChessRules.isCheckmate90.
+            * ChessRules.isCheckmate().
             * 
             * Implementation by jcb315
             */
@@ -213,12 +213,15 @@ public class GameState implements Serializable {
 
         // Restore the previous player's turn
         // If undoing a King capture, the current turn never switched.
-        if (lastMove.getCapturedPiece() instanceof King) {
-         // Keep the current turn unchanged.
-        } else {
-        switchTurn();
-        }
         
+        switchTurn();
+        
+        // Removed to be consistent with new Phase 3 rule set
+        // 'if (lastMove.getCapturedPiece() instanceof King) {
+        // Keep the current turn unchanged.
+        // } else {'
+        // Implementation by jcb315
+
         return lastMove;
     }
 
