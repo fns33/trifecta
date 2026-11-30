@@ -5,6 +5,7 @@ import pieces.Color;
 import pieces.Piece;
 
 import java.io.File;
+import java.io.FileWriter;
 
 public class GameStorageTest {
 
@@ -55,13 +56,66 @@ public class GameStorageTest {
         } else {
             System.out.println("[FAIL] Move history incorrect");
         }
+        // Test by jcb315
+        System.out.println("\nTEST 4: Missing File");
 
-        System.out.println("\nTEST 4: Cleanup");
+try {
+
+    File missingFile =
+        new File("missing-save.dat");
+
+    GameStorage.loadGame(missingFile);
+
+    System.out.println(
+        "[FAIL] Missing file loaded unexpectedly"
+    );
+}
+catch (Exception e) {
+
+    System.out.println(
+        "[PASS] Missing file handled correctly"
+    );
+}
+
+        // Test by jcb315
+    System.out.println("\nTEST 5: Corrupted Save");
+
+    File corrupt =
+        new File("corrupt-save.dat");
+
+    try (FileWriter writer =
+            new FileWriter(corrupt)) {
+
+        writer.write(
+            "this is not a serialized game"
+        );
+}
+
+try {
+
+    GameStorage.loadGame(corrupt);
+
+    System.out.println(
+        "[FAIL] Corrupt file loaded unexpectedly"
+    );
+}
+catch (Exception e) {
+
+    System.out.println(
+        "[PASS] Corrupt file handled correctly"
+    );
+}
+
+corrupt.delete();
+
+        System.out.println("\nTEST 6: Cleanup");
 
         if (saveFile.delete()) {
             System.out.println("[PASS] Test save file deleted");
         }
 
-        System.out.println("\nAll GameStorage tests completed!");
+        System.out.println(
+            "\nAll GameStorage tests completed!"
+        );
     }
 }

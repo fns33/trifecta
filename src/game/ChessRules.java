@@ -205,5 +205,5 @@ public static boolean isCheckmate(
     // No legal moves found, player is in checkmate
     return true;
     // end implementation by jcb315
-    
+}    
 }
