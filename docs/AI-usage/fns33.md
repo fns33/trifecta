@@ -121,3 +121,42 @@ Successfully connected the existing Swing GUI to the backend game state and stor
 -->
 
 //----------------------------------
+
+<!--
+// Entry 6 — Top Status Banner & Game History Panel Synchronization
+//----------------------------------
+
+Date: November 30, 2026
+Member: fns33 (Repo Owner)
+Task: Integrate the top status banner for current turn and check alerts into ChessFrame.java, troubleshoot GUI startup rendering issues, and fix GameHistoryPanel move log and captured pieces synchronization inside refreshGameDisplay().
+
+//----------------------------------
+// AI Prompt
+//----------------------------------
+
+Requested assistance adding a top status banner to ChessFrame.java to display active turns and check alerts, troubleshooting why the status banner was not appearing on startup, diagnosing why the move history text log and captured pieces panel stopped updating after GUI modifications, and integrating GameHistoryPanel methods (clearHistory, addMove, updateCapturedPieces) into refreshGameDisplay().
+
+//----------------------------------
+// Modifications Made
+//----------------------------------
+
+- Added statusLabel (JLabel) to src/gui/ChessFrame.java and attached it to BorderLayout.NORTH in initUI().
+
+- Added a refreshGameDisplay() call at the end of initUI() so the top banner and side panels render immediately upon application launch.
+
+- Updated refreshGameDisplay() to evaluate game.ChessRules.isInCheck(...) and update statusLabel text and colors:
+  - Red for check warnings.
+  - Green for game over/victory.
+  - Black for normal turn indicators.
+
+//----------------------------------
+// Outcome / Feedback
+//----------------------------------
+
+Successfully integrated the top status banner for active turns and check alerts while restoring real-time updates for move history and captured piece logs.
+
+Verified that moves, undos, checks, and game resets correctly update the status banner, board grid, move log, and captured pieces simultaneously.
+
+-->
+
+//----------------------------------
