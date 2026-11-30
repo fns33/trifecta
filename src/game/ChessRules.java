@@ -10,6 +10,9 @@ import pieces.King;
 import pieces.Pawn;
 import pieces.Piece;
 
+// Add import by jcb315
+import java.util.List;
+
 /**
  * Utility class for evaluating chess rules.
  * Phase 3: Attacked-square and King-safety detection.
@@ -148,5 +151,57 @@ public static boolean wouldLeaveKingInCheck(
     }
 }
 
+/**
+ * Implemetation by jcb315
+ *  
+ * Determines if a player is in checkmate. 
+ *
+ * A player is in checkmate if 
+ * 1. Their king is in check and 
+ * 2. They have no legal moves to escape the check.
+ * 
+ * @param board Current chessboard
+ * @param kingColor Color of the king being evaluated
+ * @return true if the player is in checkmate
+**/
 
+public static boolean isCheckmate(
+    Board board, 
+    Color kingColor) {
+
+    if (board == null || kingColor == null) {
+        return false;
+    }
+
+    // Check if the player's king is in check
+    if (!isInCheck(board, kingColor)) {
+        return false;
+    }
+
+    // Examine every piece belonging to the player.
+    for(int row = 0; row < 8; row++) {
+
+        for (int col = 0; col < 8; col++) {
+
+            Position from = new Position(row, col);
+            Piece piece = board.getPiece(from);
+
+            if (piece == null || piece.getColor() != kingColor) {
+                continue;
+            }
+
+            // Check all possible moves for this piece.
+            List<Position> possibleMoves = piece.possibleMoves(board);
+
+            for (Position to : possibleMoves) {
+                // If any move does not leave the king in check, it's not checkmate.
+                if (!wouldLeaveKingInCheck(board, from, to, kingColor)) {
+                    return false;
+                }
+            }
+        }
+    }
+
+    // No legal moves found, player is in checkmate
+    return true;
 }
