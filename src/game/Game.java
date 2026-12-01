@@ -9,7 +9,6 @@ Created by Member 2: jcb315
 package game;
 
 import java.util.Scanner;
-
 import board.Board;
 import board.Position;
 import pieces.Color;
