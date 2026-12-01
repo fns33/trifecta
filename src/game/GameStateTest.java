@@ -1,9 +1,14 @@
 
 package game;
 
+import board.Board;
 import board.Position;
 import pieces.Color;
 import pieces.Piece;
+
+// import by jcb315
+import pieces.King;
+import pieces.Queen;
 
 public class GameStateTest {
 
@@ -124,75 +129,94 @@ public class GameStateTest {
             "White pawn returned to original square");
 
             
-        // TEST 7: King capture and winner detection
-        System.out.println("\nTEST 7: King capture");
+        // TEST 7: King cannot be captured
+        // Update by jcb315 to reflect new Phase 3 rule set where King cannot be captured
+        System.out.println("\nTEST 7: King cannot be capture");
+
+        // TEST 8: Confirm initial board is not checkmate
+        System.out.println("\nTest 8: Initial board is not checkmate");
+
+        check(
+            !ChessRules.isCheckmate(
+                game.getBoard(),
+                Color.WHITE),
+            "White not checkmated"
+        );
+
+        check(
+            !ChessRules.isCheckmate(
+                game.getBoard(),
+                Color.BLACK),
+            "Black not checkmated"
+        );
+
+        // Test 9: Create a known checkmate position and verify detection
+        System.out.println("\nTest 9: Checkmate detection");
 
         game.resetGame();
 
-        // Move White's e-pawn forward
-        game.executeMove(
-            new Position(6, 4),
-            new Position(4, 4));
+        Board board = game.getBoard();
 
-        // Move Black's e-pawn forward
-        game.executeMove(
-            new Position(1, 4),
-            new Position(3, 4));
+        // Clear the board
+        for (int r = 0; r < 8; r++) {
+            for (int c = 0; c < 8; c++) {
+                board.setPiece(
+                    null,
+                    new Position(r, c)
+                );
+            }
+        }
 
-        // Move White's e-pawn again
-        game.executeMove(
-            new Position(4, 4),
-            new Position(3, 4));
+        // Create a simple checkmate
+        King blackKing = 
+        new King(
+            Color.BLACK,
+            new Position(0, 0)
+        );
 
-        // Move Black's King into a capturable square
-        game.executeMove(
-            new Position(0, 4),
-            new Position(4, 4));
+        King whiteKing = 
+        new King(
+            Color.WHITE,
+            new Position(2, 1)
+        );
 
-        // White captures Black's King
-        check(game.executeMove(
-            new Position(3, 4),
-            new Position(4, 4)),
-            "White captures Black King");
+        Queen whiteQueen = 
+        new Queen(
+            Color.WHITE,
+            new Position(1, 2)
+        );
 
-        check(game.isGameOver(),
-            "Game-over state activated");
+        //Place pieces on the board
+        board.setPiece(
+            blackKing,
+            new Position(0, 0)
+        );
 
-        check("White".equals(game.getWinner()),
-            "White declared winner");
+        board.setPiece(
+            whiteKing,
+            new Position(2, 2)
+        );
 
-        check(game.getCapturedPieces().get(
-            game.getCapturedPieces().size() - 1)
-            instanceof pieces.King,
-            "Captured piece is a King");
+        board.setPiece(
+            whiteQueen,
+            new Position(1,1)
+        );
 
-        // TEST 8: Prevent moves after game over
-        System.out.println("\nTEST 8: Game-over protection");
+        // Test Black King is in check
+        check(
+            ChessRules.isInCheck(
+                board,
+                Color.BLACK),
+            "Black King is in check"
+        );
 
-        check(!game.executeMove(
-            new Position(7, 1),
-            new Position(5, 2)),
-            "Moves prevented after King capture");
-
-        // TEST 9: Undo King capture
-        System.out.println("\nTEST 9: Undo King capture");
-
-        game.undoLastMove();
-
-        check(!game.isGameOver(),
-            "Game-over state cleared");
-
-        check(game.getWinner() == null,
-            "Winner cleared");
-
-        check(game.getBoard().getPiece(
-            new Position(4, 4)) instanceof pieces.King,
-            "Black King restored");
-
-        check(game.getCurrentTurn() == Color.WHITE,
-            "White's turn restored");
-
-
+        //Test Black King is checkmated
+        check(
+            ChessRules.isCheckmate(
+                board,
+                Color.BLACK),
+            "Black is checkmated"
+        );
     }
 
     private static void check(boolean condition, String description) {
