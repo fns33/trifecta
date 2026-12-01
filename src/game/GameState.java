@@ -72,8 +72,25 @@ public class GameState implements Serializable {
             return false;
         }
 
+        //phase 3: implementation: Restrict to only valid moves for the piece
+        if (!movingPiece.possibleMoves(board).contains(to)){
+            return false;
+        }
+
+        //phase 3: implementation: Check if the move would leave the King in check
+        if (ChessRules.wouldLeaveKingInCheck(board, from, to, currentTurn)){
+            return false;
+        }
+
         // Get the destination piece
         Piece targetPiece = board.getPiece(to);
+
+        // phase 3: implementation: Prevent captuing of King pieces
+        // making victory be determined via checkmate
+        
+        if (targetPiece instanceof King) {
+            return false;
+        }
 
         // Prevent capturing your own pieces
         if (targetPiece != null &&
@@ -100,19 +117,54 @@ public class GameState implements Serializable {
 
             capturedPieces.add(targetPiece);
 
+            /**
+            * Remove King-capture victory logic.
+            * 
+            * Victory is now determined through
+            * ChessRules.isCheckmate().
+            * 
+            * Implementation by jcb315
+            */
             // Check whether a King was captured
-            if (targetPiece instanceof King) {
-                gameOver = true;
-                winner = (currentTurn == Color.WHITE)
-                    ? "White"
-                    : "Black";
-            }
+            // if (targetPiece instanceof King) {
+                // gameOver = true;
+                // winner = (currentTurn == Color.WHITE)
+                    // ? "White"
+                    // : "Black";
+            // }
+            // end of implementation by jcb315
+
         }
 
         // Update board using Board.java's parameter order:
         // setPiece(Piece piece, Position position)
         board.setPiece(movingPiece, to);
         board.setPiece(null, from);
+
+        /**
+         * Check if the opposing player
+         * has been placed in checkmate.
+         * If so, end the game and declare
+         * the current player as the winner.
+         * 
+         * Implementation by jcb315
+         */
+        Color opponentColor = 
+            (currentTurn == Color.WHITE) 
+                ? Color.BLACK 
+                : Color.WHITE;
+
+        if (ChessRules.isCheckmate(
+            board, 
+            opponentColor)) {
+
+            gameOver = true;
+
+            winner = (currentTurn == Color.WHITE)
+                ? "White"
+                : "Black";
+        }
+        // end of implementation by jcb315
 
         // Switch turns unless the game has ended
         if (!gameOver) {
@@ -161,12 +213,15 @@ public class GameState implements Serializable {
 
         // Restore the previous player's turn
         // If undoing a King capture, the current turn never switched.
-        if (lastMove.getCapturedPiece() instanceof King) {
-         // Keep the current turn unchanged.
-        } else {
-        switchTurn();
-        }
         
+        switchTurn();
+        
+        // Removed to be consistent with new Phase 3 rule set
+        // 'if (lastMove.getCapturedPiece() instanceof King) {
+        // Keep the current turn unchanged.
+        // } else {'
+        // Implementation by jcb315
+
         return lastMove;
     }
 
