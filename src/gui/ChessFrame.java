@@ -5,11 +5,10 @@ import javax.swing.*;
 import java.awt.*;
 import game.GameState;
 import game.GameStorage;
-import java.io.File;
 import game.MoveRecord;
 
 /**
- * Main application window for the Phase 2 Java Swing Chess Application.
+ * Main application window for the Phase 3 Java Swing Chess Application.
  * Manages the top-level JFrame container, layout configuration, and
  * endgame notification dialogs.
  *
@@ -22,12 +21,13 @@ public class ChessFrame extends JFrame {
     private GameHistoryPanel historyPanel;
     private GameMenuBar gameMenuBar;
     private boolean winnerDialogShown = false;
+    private JLabel statusLabel;
 
     /**
      * Constructs and initializes the main Chess GUI window.
      */
     public ChessFrame() {
-        super("CS 3354 Chess Game — Phase 2");
+        super("CS 3354 Chess Game — Phase 3");
 
         gameState = new GameState();
 
@@ -45,6 +45,12 @@ public class ChessFrame extends JFrame {
 
         setLayout(new BorderLayout());
 
+        // Create top status banner for Turn & Check notifications
+        statusLabel = new JLabel("Current Turn: WHITE", SwingConstants.CENTER);
+        statusLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        add(statusLabel, BorderLayout.NORTH);
+
         // Create menu bar
         gameMenuBar = new GameMenuBar();
         setJMenuBar(gameMenuBar);
@@ -59,8 +65,6 @@ public class ChessFrame extends JFrame {
 
         // Connect GUI board to GameState
         boardPanel.setBoard(gameState.getBoard());
-
-        add(boardPanel, BorderLayout.CENTER);
 
         JPanel boardContainer = new JPanel(new BorderLayout());
 
@@ -186,33 +190,63 @@ public class ChessFrame extends JFrame {
     }
 
     
-    /**
-    * Refreshes the board and move history using the current GameState.
-    */
+   /**
+     * Refreshes the GUI using the current GameState, status banner,
+     * check alerts, move history, and captured pieces.
+     */
     public void refreshGameDisplay() {
 
-        // Clear selections after moves, Undo, New Game, or Load Game.
-        boardPanel.getMouseController().resetSelection();
-
-        // Refresh the board.
+        // Refresh the chess board
         boardPanel.setBoard(gameState.getBoard());
 
-        // Rebuild the move history from the current game state.
-        historyPanel.clearHistory();
+        // Refresh Game History Panel & Captured Pieces Log
+        if (historyPanel != null && gameState != null) {
 
-        for (MoveRecord move : gameState.getMoveHistory()) {
-            historyPanel.addMove(move);
+            historyPanel.clearHistory();
+
+            for (MoveRecord move : gameState.getMoveHistory()) {
+                historyPanel.addMove(move);
+            }
+
+            historyPanel.updateCapturedPieces(gameState.getCapturedPieces());
         }
 
-        historyPanel.updateCapturedPieces(gameState.getCapturedPieces());
+        // Update Status Banner (Check Status & Turn Indicator)
+        if (gameState.isGameOver()) {
 
-        // Notify the players if a King has been captured.
+            statusLabel.setText(
+                "🏆 GAME OVER — " + gameState.getWinner() + " wins!"
+            );
+
+            statusLabel.setForeground(new java.awt.Color(0, 128, 0));
+
+        } else if (game.ChessRules.isInCheck(
+                gameState.getBoard(),
+                gameState.getCurrentTurn())) {
+
+            statusLabel.setText(
+                "⚠️ CHECK! " + gameState.getCurrentTurn()
+                + " King is under attack!"
+            );
+
+            statusLabel.setForeground(java.awt.Color.RED);
+
+        } else {
+
+            statusLabel.setText(
+                "Current Turn: " + gameState.getCurrentTurn()
+            );
+
+            statusLabel.setForeground(java.awt.Color.BLACK);
+        }
+
+        // Show winner dialog only once
         if (gameState.isGameOver() && !winnerDialogShown) {
+
             winnerDialogShown = true;
             showWinnerDialog(gameState.getWinner());
         }
     }
-
 
     /**
      * Returns the active GameState.
@@ -233,9 +267,8 @@ public class ChessFrame extends JFrame {
 
         JOptionPane.showMessageDialog(
             this,
-            "👑 Game Over! " + winningColor
-                + " player captures the King and wins!",
-            "Winner Declared",
+            "Checkmate! " + winningColor + " wins the game!",
+            "Game Over",
             JOptionPane.INFORMATION_MESSAGE
         );
         
